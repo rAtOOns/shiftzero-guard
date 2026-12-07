@@ -1,40 +1,199 @@
 # ShiftZero Guard
 
-ShiftZero Guard is a local-first security scanner for Visual Studio Code. This temporary public repository provides the client-demo build only.
+ShiftZero Guard is a local-first security scanner for Visual Studio Code. It scans source code, staged changes and supported dependencies without requiring an account.
 
-## Install the demo build
+> [!IMPORTANT]
+> Installing the VSIX enables scanning and the VS Code interface. It does **not** enable Git commit blocking by itself. Blocking commits from both VS Code Source Control and the terminal requires the ShiftZero Guard CLI and a repository hook.
 
-1. Open the [v0.1.12-alpha release](https://github.com/rAtOOns/shiftzero-guard/releases/tag/v0.1.12-alpha).
-2. Download `shiftzero-guard-0.1.12-alpha.vsix` and `SHA256SUMS`.
-3. Verify the SHA-256 checksum.
-4. In VS Code, open Extensions, choose the `...` menu, select **Install from VSIX...**, and choose the downloaded file.
-5. Reload VS Code.
-6. Open a Git repository, select the ShiftZero Guard shield in the Activity Bar, and choose **Security Dashboard**.
+This public repository contains the client demonstration build. It is an alpha release, not a production release.
 
-## Enable commit blocking
+## Downloads
 
-The VSIX provides scanning and the VS Code interface. **Check next commit automatically** and **Scan on save** keep findings current, but they do not control Git. Terminal and Source Control commit blocking use the separate CLI and repository hook.
+Download the three files from [ShiftZero Guard 0.1.12 Alpha](https://github.com/rAtOOns/shiftzero-guard/releases/tag/v0.1.12-alpha):
 
-1. Install Node.js 24 or later.
-2. Download `shiftzero-guard-cli-0.1.12.tgz` from the same release.
-3. Run `npm install -g --ignore-scripts ./shiftzero-guard-cli-0.1.12.tgz`.
-4. From the repository to protect, run `shiftzero-guard hook install --mode enforce`.
-5. Stage a change and commit through either Source Control or `git commit`.
+- `shiftzero-guard-0.1.12-alpha.vsix` — VS Code scanner and interface.
+- `shiftzero-guard-cli-0.1.12.tgz` — commit protection for Source Control and terminal commits.
+- `SHA256SUMS` — integrity checksums for both packages.
 
-Strong API credentials now block the commit. Local hooks can be bypassed with `--no-verify`, so production repositories should also require the ShiftZero Guard CI check on protected branches.
+## What each component does
 
-## Demo notes
+| Capability | VSIX | CLI and repository hook |
+| --- | :---: | :---: |
+| Scan files and supported dependencies | Yes | Yes |
+| Show findings in VS Code | Yes | — |
+| Check the next commit automatically | Yes | — |
+| Scan on save | Yes | — |
+| Block a Source Control commit | — | Yes |
+| Block a terminal `git commit` | — | Yes |
 
-- Use a Git repository as the workspace. A folder containing only the VSIX is not a scannable project.
-- Scans run locally on the workspace host.
-- No account is required.
-- An **Incomplete** result is not a pass; open **Scan coverage** for the reason.
+The settings **Check next commit automatically** and **Scan on save** automate detection. They do not control Git and therefore cannot block a commit without the repository hook.
+
+## Windows quick start
+
+### 1. Verify the downloads
+
+Open PowerShell in the download directory:
+
+```powershell
+cd $env:USERPROFILE\Downloads
+Get-FileHash .\shiftzero-guard-0.1.12-alpha.vsix -Algorithm SHA256
+Get-FileHash .\shiftzero-guard-cli-0.1.12.tgz -Algorithm SHA256
+```
+
+Compare the results with `SHA256SUMS` or the values in [Integrity](#integrity).
+
+### 2. Install the VSIX
+
+1. Open Visual Studio Code.
+2. Open **Extensions**.
+3. Select the `...` menu and choose **Install from VSIX...**.
+4. Select `shiftzero-guard-0.1.12-alpha.vsix`.
+5. Reload Visual Studio Code.
+6. Open a Git repository and select the ShiftZero Guard shield in the Activity Bar.
+
+At this point scanning works, but commit blocking is not enabled yet.
+
+### 3. Install the CLI once on the machine
+
+Node.js 24 or later is required.
+
+```powershell
+node --version
+cd $env:USERPROFILE\Downloads
+npm install --global --ignore-scripts .\shiftzero-guard-cli-0.1.12.tgz
+```
+
+Close and reopen Visual Studio Code, then verify the command:
+
+```powershell
+shiftzero-guard --help
+```
+
+### 4. Enable blocking once per repository
+
+Run these commands from the Git repository that needs protection:
+
+```powershell
+cd C:\path\to\your\repository
+shiftzero-guard hook install --mode enforce
+shiftzero-guard hook status
+```
+
+Expected status:
+
+```text
+ShiftZero Guard hook: installed.
+```
+
+The same hook now protects commits made through VS Code Source Control and `git commit` in a terminal.
+
+## Expected blocking behaviour
+
+When staged changes contain a blocking finding, Source Control displays:
+
+```text
+Git: ShiftZero Guard: block; analysis complete.
+```
+
+The terminal displays:
+
+```text
+ShiftZero Guard: block; analysis complete.
+ShiftZero Guard: commit blocked because staged changes did not pass security checks.
+Run "shiftzero-guard check --staged --verbose" for details.
+```
+
+The commit is not created, and the affected files remain staged so they can be fixed and checked again.
+
+## macOS and Linux
+
+Install the same CLI package with Node.js 24 or later:
+
+```bash
+npm install --global --ignore-scripts ./shiftzero-guard-cli-0.1.12.tgz
+shiftzero-guard hook install --mode enforce
+shiftzero-guard hook status
+```
+
+Run the hook commands inside each repository that needs commit protection.
+
+## Troubleshooting
+
+### `shiftzero-guard` is not recognized or command not found
+
+Installing only the VSIX does not install the CLI. Install `shiftzero-guard-cli-0.1.12.tgz`, restart Visual Studio Code and open a new terminal.
+
+On Windows, check npm's global command directory:
+
+```powershell
+$npmPrefix = npm config get prefix
+$npmPrefix
+Get-ChildItem $npmPrefix -Filter "shiftzero-guard*"
+$env:Path = "$npmPrefix;$env:Path"
+shiftzero-guard --help
+```
+
+The final `PATH` command affects only the current PowerShell session. If it fixes the problem, add the displayed npm prefix to the Windows user `PATH`, then restart Visual Studio Code.
+
+### Runtime is unsupported
+
+Run `node --version`. ShiftZero Guard requires Node.js 24 or later.
+
+### Scanning works but commits are not blocked
+
+Run this command from the repository root:
+
+```powershell
+shiftzero-guard hook status
+```
+
+If blocking is not installed, run:
+
+```powershell
+shiftzero-guard hook install --mode enforce
+```
+
+### No repository is detected
+
+Open the Git repository itself as the VS Code workspace. A folder containing only the downloaded VSIX is not a scannable project.
+
+### The result is Incomplete
+
+Incomplete never means Pass. Open **Coverage and Logs** in ShiftZero Guard to review missing inputs, unsupported tooling, timeouts or unavailable advisory data.
+
+## Security model and limitations
+
+- Scanning runs locally on the workspace host.
+- No ShiftZero Guard account is required.
+- Secret values are masked in findings and output.
+- ShiftZero Guard does not contact credential providers to validate secrets.
+- A local Git hook can be bypassed deliberately with `git commit --no-verify`.
+- Production repositories should also require the ShiftZero Guard CI check on a protected branch so bypassed commits cannot merge.
+
+## Remove commit protection
+
+From the protected repository:
+
+```powershell
+shiftzero-guard hook uninstall
+```
+
+To remove the machine-wide CLI:
+
+```powershell
+npm uninstall --global shiftzero-guard-cli
+```
+
+The VSIX can be removed separately from the VS Code Extensions view.
 
 ## Integrity
 
-The release includes `SHA256SUMS`. The expected SHA-256 for the VSIX is:
+Expected SHA-256 values for version 0.1.12 Alpha:
 
-`8f0b54f86db366ad310212a686c146e21b93acb4946b88eeacaea1e9f647333a`
+```text
+8f0b54f86db366ad310212a686c146e21b93acb4946b88eeacaea1e9f647333a  shiftzero-guard-0.1.12-alpha.vsix
+7aed9af1019d09bd99105af5d886edca265c932688565dbdf8437709d9bfc488  shiftzero-guard-cli-0.1.12.tgz
+```
 
 ## Status
 
