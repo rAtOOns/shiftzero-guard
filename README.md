@@ -3,7 +3,7 @@
 ShiftZero Guard is a local-first security scanner for Visual Studio Code. It scans source code, staged changes and supported dependencies without requiring an account.
 
 > [!IMPORTANT]
-> Installing the VSIX enables scanning and the VS Code interface. It does **not** enable Git commit blocking by itself. Blocking commits from both VS Code Source Control and the terminal requires the ShiftZero Guard CLI and a repository hook.
+> Installing the VSIX enables scanning and the VS Code interface. It does **not** enable Git commit blocking by itself. After the ShiftZero Guard CLI and repository hook are enabled, commits are blocked from both VS Code Source Control and the VS Code integrated terminal.
 
 This public repository contains the client demonstration build. It is an alpha release, not a production release.
 
@@ -15,18 +15,20 @@ Download the three files from [ShiftZero Guard 0.1.12 Alpha](https://github.com/
 - `shiftzero-guard-cli-0.1.12.tgz` — commit protection for Source Control and terminal commits.
 - `SHA256SUMS` — integrity checksums for both packages.
 
-## What each component does
+## What happens after each setup step
 
-| Capability | VSIX | CLI and repository hook |
+| Behaviour | VSIX only | CLI and repository hook enabled |
 | --- | :---: | :---: |
-| Scan files and supported dependencies | Yes | Yes |
-| Show findings in VS Code | Yes | — |
-| Check the next commit automatically | Yes | — |
-| Scan on save | Yes | — |
-| Block a Source Control commit | — | Yes |
-| Block a terminal `git commit` | — | Yes |
+| Scan and show findings in VS Code | Yes | Yes |
+| Check the next commit automatically | Yes | Yes |
+| Scan on save | Yes | Yes |
+| Block the VS Code Source Control commit button | No | Yes |
+| Block `git commit` in the VS Code integrated terminal | No | Yes |
+| Block `git commit` in an external terminal | No | Yes |
 
-The settings **Check next commit automatically** and **Scan on save** automate detection. They do not control Git and therefore cannot block a commit without the repository hook.
+**Inside VS Code, both Source Control and the integrated terminal invoke Git.** Once installed for that repository, the same pre-commit hook blocks both paths. It also blocks commits made from an external terminal.
+
+The settings **Check next commit automatically** and **Scan on save** keep detection current. They do not control Git and therefore cannot block a commit without the repository hook.
 
 ## Windows quick start
 
@@ -85,7 +87,11 @@ Expected status:
 ShiftZero Guard hook: installed.
 ```
 
-The same hook now protects commits made through VS Code Source Control and `git commit` in a terminal.
+The same hook now protects all three commit paths for this repository:
+
+- VS Code Source Control.
+- `git commit` in the VS Code integrated terminal.
+- `git commit` in an external terminal.
 
 ## Expected blocking behaviour
 
