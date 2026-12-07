@@ -3,30 +3,33 @@
 ShiftZero Guard is a local-first security scanner for Visual Studio Code. It scans source code, staged changes and supported dependencies without requiring an account.
 
 > [!IMPORTANT]
-> Installing the VSIX enables scanning and the VS Code interface. It does **not** enable Git commit blocking by itself. After the ShiftZero Guard CLI and repository hook are enabled, commits are blocked from both VS Code Source Control and the VS Code integrated terminal.
+> **Complete setup blocks commits inside VS Code.** After the VSIX, CLI and repository hook are installed, ShiftZero Guard blocks both the VS Code Source Control commit button and `git commit` in the VS Code integrated terminal. It also blocks commits from an external terminal.
+
+> [!NOTE]
+> Installing only the VSIX enables scanning and findings, but not Git enforcement. Full protection requires two additional actions: install the CLI once on the machine, then enable the hook once in each repository.
 
 This public repository contains the client demonstration build. It is an alpha release, not a production release.
 
 ## Downloads
 
-Download the three files from [ShiftZero Guard 0.1.12 Alpha](https://github.com/rAtOOns/shiftzero-guard/releases/tag/v0.1.12-alpha):
+Open [ShiftZero Guard 0.1.12 Alpha](https://github.com/rAtOOns/shiftzero-guard/releases/tag/v0.1.12-alpha) or download the files directly:
 
-- `shiftzero-guard-0.1.12-alpha.vsix` — VS Code scanner and interface.
-- `shiftzero-guard-cli-0.1.12.tgz` — commit protection for Source Control and terminal commits.
-- `SHA256SUMS` — integrity checksums for both packages.
+- [`shiftzero-guard-0.1.12-alpha.vsix`](https://github.com/rAtOOns/shiftzero-guard/releases/download/v0.1.12-alpha/shiftzero-guard-0.1.12-alpha.vsix) — VS Code scanner and interface.
+- [`shiftzero-guard-cli-0.1.12.tgz`](https://github.com/rAtOOns/shiftzero-guard/releases/download/v0.1.12-alpha/shiftzero-guard-cli-0.1.12.tgz) — commit protection for Source Control and terminal commits.
+- [`SHA256SUMS`](https://github.com/rAtOOns/shiftzero-guard/releases/download/v0.1.12-alpha/SHA256SUMS) — integrity checksums for both packages.
 
-## What happens after each setup step
+## Protection at a glance
 
-| Behaviour | VSIX only | CLI and repository hook enabled |
+| Behaviour | Complete setup: VSIX + CLI + hook | VSIX only |
 | --- | :---: | :---: |
-| Scan and show findings in VS Code | Yes | Yes |
-| Check the next commit automatically | Yes | Yes |
-| Scan on save | Yes | Yes |
-| Block the VS Code Source Control commit button | No | Yes |
-| Block `git commit` in the VS Code integrated terminal | No | Yes |
-| Block `git commit` in an external terminal | No | Yes |
+| Scan and show findings in VS Code | ✅ Yes | ✅ Yes |
+| Check the next commit automatically | ✅ Yes | ✅ Yes |
+| Scan on save | ✅ Yes | ✅ Yes |
+| **Block the VS Code Source Control commit button** | **✅ Yes** | ❌ No |
+| **Block `git commit` in the VS Code integrated terminal** | **✅ Yes** | ❌ No |
+| **Block `git commit` in an external terminal** | **✅ Yes** | ❌ No |
 
-**Inside VS Code, both Source Control and the integrated terminal invoke Git.** Once installed for that repository, the same pre-commit hook blocks both paths. It also blocks commits made from an external terminal.
+**Why the hook is required:** inside VS Code, both Source Control and the integrated terminal invoke Git. Once installed for that repository, the same pre-commit hook blocks both paths. It also blocks commits made from an external terminal.
 
 The settings **Check next commit automatically** and **Scan on save** keep detection current. They do not control Git and therefore cannot block a commit without the repository hook.
 
