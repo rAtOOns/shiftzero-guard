@@ -13,12 +13,12 @@ ShiftZero Guard is a local-first security scanner for Visual Studio Code. This t
 
 ## Enable commit blocking
 
-The VSIX provides scanning and the VS Code interface. Terminal and Source Control commit blocking use the separate CLI and repository hook.
+The VSIX provides scanning and the VS Code interface. **Check next commit automatically** and **Scan on save** keep findings current, but they do not control Git. Terminal and Source Control commit blocking use the separate CLI and repository hook.
 
 1. Install Node.js 24 or later.
-2. Download `pointzero-cli-0.1.12.tgz` from the same release.
-3. Run `npm install -g --ignore-scripts ./pointzero-cli-0.1.12.tgz`.
-4. From the repository to protect, run `pointzero hook install --mode enforce`.
+2. Download `shiftzero-guard-cli-0.1.12.tgz` from the same release.
+3. Run `npm install -g --ignore-scripts ./shiftzero-guard-cli-0.1.12.tgz`.
+4. From the repository to protect, run `shiftzero-guard hook install --mode enforce`.
 5. Stage a change and commit through either Source Control or `git commit`.
 
 Strong API credentials now block the commit. Local hooks can be bypassed with `--no-verify`, so production repositories should also require the ShiftZero Guard CI check on protected branches.
@@ -34,7 +34,7 @@ Strong API credentials now block the commit. Local hooks can be bypassed with `-
 
 The release includes `SHA256SUMS`. The expected SHA-256 for the VSIX is:
 
-`3778c91855f19d57618416d924946bb46f6290b3148de59e81261b905d26b95f`
+`8f0b54f86db366ad310212a686c146e21b93acb4946b88eeacaea1e9f647333a`
 
 ## Status
 
